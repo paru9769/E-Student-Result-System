@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shree Chautara Secondary School - Student Result System</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏫</text></svg>">
+
+  <style>
+    /* Page setup for printing */
+@media print {
+  html, body {
+    height: 100%;
+    width: 100%;
+  }
+  
+  @page {
+    size: A4 portrait;
+    margin: 0.5cm;
+  }
+}
+    
+    /* 🎨 Color & Design Variables */
+    :root{
+      --bg1: #4C51BF; /* Royal Blue/Indigo */
+      --bg2: #702459; /* Deep Purple/Magenta */
+      --card: #ffffff;
+      --accent: #3498db; /* Primary Blue */
+      --accent-dark: #2980b9;
+      --success: #2ecc71;
+      --error: #e74c3c;
+      --warning: #f39c12;
+      --muted: #6b7280;
+      --shadow-light: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-medium: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter', sans-serif}
+
+    body{
+      min-height:100vh;
+      background: linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+      padding: clamp(10px, 4vw, 20px);
+      color:#111827;
+    }
+
+    .app {
+      max-width:1200px;
+      margin: 0 auto;
+    }
+
+    /* 🏫 Header Styling */
+    header.school {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      color: white;
+      border-radius: 16px;
+      padding: clamp(20px, 5vw, 30px);
+      text-align: center;
+      box-shadow: var(--shadow-medium);
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    header.school h1{
+      font-size: clamp(20px, 4vw, 26px);
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      background: linear-gradient(45deg, #FFD700, #FFFFFF, #3498db);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    header.school p { 
+      color: rgba(255,255,255,0.95); 
+      margin-top:8px; 
+      font-size: clamp(14px, 2.5vw, 15px);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    /* Main Layout - More efficient use of space */
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .top-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+
+    .bottom-section {
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: clamp(18px, 4vw, 22px);
+      box-shadow: var(--shadow-medium);
+      width: 100%;
+      height: fit-content;
+    }
+
+    .card.compact {
+      padding: clamp(15px, 3vw, 18px);
+    }
+
+    .card h2 { 
+      color: #1f2937; 
+      font-size: clamp(16px, 3.5vw, 18px); 
+      margin-bottom:12px; 
+      border-bottom: 2px solid #eef1f4;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .small { 
+      color: var(--muted); 
+      font-size: clamp(12px, 2.2vw, 13px); 
+      margin-top:4px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    /* 🟢 Primary Button */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width:100%;
+      padding:12px 16px;
+      border-radius:10px;
+      border: none;
+      background: linear-gradient(45deg, var(--success), #27ae60);
+      color: white;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(39,174,96,0.25);
+      margin-top: 10px;
+      font-size: clamp(14px, 2.5vw, 15px);
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn:hover{ 
+      transform: translateY(-2px); 
+      box-shadow: 0 12px 25px rgba(39,174,96,0.35);
+    }
+
+    /* 🔵 Secondary Button */
+    .btn.secondary {
+      background: linear-gradient(45deg,var(--accent),#9b59b6);
+      box-shadow: 0 8px 20px rgba(52,152,219,0.2);
+    }
+
+    /* 🟡 Warning Button */
+    .btn.warning {
+      background: linear-gradient(45deg, var(--warning), #e67e22);
+      box-shadow: 0 8px 20px rgba(243, 156, 18, 0.25);
+    }
+
+    /* 🔴 Danger Button */
+    .btn.danger {
+      background: linear-gradient(45deg, var(--error), #c0392b);
+      box-shadow: 0 8px 20px rgba(231, 76, 60, 0.25);
+    }
+
+    /* 📝 Input Fields */
+    .input-group {
+        position: relative;
+        margin-top: 8px;
+    }
+    .input-group i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 15px;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    input[type="number"], input[type="text"], input[type="file"], input[type="password"], input[type="date"], select{
+      width:100%;
+      padding:12px 12px 12px 36px;
+      border-radius:8px;
+      border:1px solid #e6e9ef;
+      font-size: clamp(14px, 2.5vw, 15px);
+      background: #fcfcfc;
+    }
+
+    input[type="file"] {
+        padding-left: 12px;
+    }
+
+    input:focus, select:focus{
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+    }
+
+    /* Status Messages */
+    .status {
+      font-size: clamp(11px, 2.2vw, 12px); 
+      margin-top:12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    
+    .status-default {
+      color:var(--muted); 
+      background: #f8fafc;
+      border-left: 3px solid #9ca3af;
+    }
+    
+    .status-success {
+        color: var(--success);
+        background: #e6f7ee;
+        border-left: 3px solid var(--success);
+    }
+    
+    .status-error {
+        color: var(--error);
+        background: #fbe6e6;
+        border-left: 3px solid var(--error);
+    }
+    
+    .status-warning {
+        color: var(--warning);
+        background: #fef5e7;
+        border-left: 3px solid var(--warning);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      display: none;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: clamp(18px, 4vw, 22px);
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #1f2937;
+      font-size: clamp(18px, 3.5vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal p {
+      color: var(--muted);
+      margin-bottom: 15px;
+      font-size: clamp(13px, 2.5vw, 14px);
+      line-height: 1.5;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .modal-buttons .btn {
+      flex: 1;
+      min-width: 120px;
+      margin-top: 0;
+    }
+
+    /* Cancel Button */
+    .btn.cancel {
+      background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+    }
+
+    /* Password eye toggle */
+    .password-container {
+      position: relative;
+      width: 100%;
+    }
+    .password-container input {
+        padding-right: 36px;
+        padding-left: 12px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+      color: #6b7280;
+      background: none;
+      border: none;
+    }
+
+    /* Excel Files List - More compact */
+    .files-list {
+      margin-top: 10px;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px dashed #e2e8f0;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: white;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .file-item:hover {
+      transform: translateX(3px);
+      border-color: var(--accent);
+    }
+    
+    .file-item.active {
+      border-color: var(--success);
+      background: #e6f7ee;
+      font-weight: 600;
+    }
+    
+    .file-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .file-name span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .file-count {
+      background: var(--accent);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Management Panel - More efficient layout */
+    .management-panel {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid #eef1f4;
+    }
+
+    .management-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .management-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .management-buttons .btn {
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 0;
+    }
+
+    /* Student List Table - More compact */
+    .student-list {
+      margin-top: 15px;
+    }
+
+    .student-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      font-size: 12px;
+    }
+
+    .student-table th, .student-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e6e9ef;
+      white-space: nowrap;
+    }
+
+    .student-table th {
+      background: #f8fafc;
+      color: #4b5563;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .student-table tr:hover {
+      background: #f9f9f9;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+      min-width: 60px;
+      justify-content: center;
+    }
+
+    .action-btn.edit {
+      background: #3498db;
+      color: white;
+    }
+
+    .action-btn.delete {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .action-btn.view {
+      background: var(--success);
+      color: white;
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Search input in student list */
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 8px 8px 32px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    /* Result Area */
+    #resultArea {
+        margin-top: 20px;
+        display: none;
+    }
+    .result-header { 
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center; 
+      gap:12px; 
+      flex-wrap:wrap;
+      margin-bottom: 15px;
+    }
+    
+    .result-header h3{ 
+      margin:0; 
+      color:#111827;
+      font-size: clamp(18px, 3vw, 20px);
+      font-weight: 800;
+      flex: 1;
+    }
+    
+    .info-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap:12px;
+      margin-bottom: 20px;
+    }
+    
+    .info-item {
+      background:#f8fafc;
+      padding:12px 14px;
+      border-radius:8px;
+      font-size: clamp(13px, 2.5vw, 14px);
+      color:#111827;
+      border-left: 4px solid var(--accent);
+    }
+    .info-item strong{
+      display: block;
+      color: var(--muted);
+      font-size: clamp(10px, 2vw, 11px);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    /* 📊 Table Styling */
+    table { 
+      width:100%; 
+      border-collapse:collapse; 
+      margin-top:15px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    }
+    
+    th, td { 
+      padding: 10px 12px; 
+      border-bottom:1px solid #e6e9ef; 
+      text-align:center; 
+      font-size: clamp(12px, 2.2vw, 13px);
+    }
+    
+    th { 
+      background: linear-gradient(90deg,var(--accent),var(--accent-dark)); 
+      color:white; 
+      font-weight:700;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    
+    tr:nth-child(even) td { background: #f9f9f9; }
+
+    .total-box {
+      margin-top:20px;
+      padding: 15px 20px;
+      background: linear-gradient(90deg, #e6f7f2, #f3fcfb);
+      border-radius:10px;
+      text-align:center;
+      font-weight:800;
+      font-size: clamp(14px, 2.5vw, 16px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 8px 15px;
+    }
+
+    .grade {
+      display:inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding:5px 12px;
+      border-radius:20px;
+      color:white;
+      font-weight:700;
+      font-size: clamp(11px, 2vw, 12px);
+      min-width: 50px;
+    }
+    
+    /* Grade colors */
+    .g-A{ background:#2ecc71; }
+    .g-B{ background:#3498db; }
+    .g-C{ background:#f39c12; }
+    .g-D{ background:#e67e22; }
+    .g-F{ background:#e74c3c; }
+
+    /* Result Status */
+    .pass-status {
+        background: var(--success);
+        color: white;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-weight: 800;
+        font-size: 12px;
+    }
+    .fail-status {
+        background: var(--error);
+        color: white;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-weight: 800;
+        font-size: 12px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+    }
+
+    .empty-state i {
+      font-size: 32px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    /* Scrollable table container */
+    .table-container {
+      max-height: 350px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    /* Student counter */
+    .student-counter {
+      background: var(--accent);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 📱 Mobile adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .top-section {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+      
+      .card {
+        padding: 15px;
+      }
+      
+      .total-box {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .input-group i {
+          display: none;
+      }
+      
+      input[type="number"], input[type="text"], input[type="password"] {
+          padding-left: 12px;
+      }
+      
+      .management-buttons {
+        grid-template-columns: 1fr;
+      }
+      
+      .management-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .search-box {
+        min-width: 100%;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+        gap: 4px;
+      }
+      
+      .action-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .student-table {
+        font-size: 11px;
+      }
+      
+      .student-table th, .student-table td {
+        padding: 6px 8px;
+      }
+      
+      .table-container {
+        max-height: 300px;
+      }
+    }
+
+    /* 🖨️ PRINT STYLES - FOR MARKSHEET ONLY */
+    @media print {
+      body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        min-height: auto !important;
+        font-size: 14px !important;
+      }
+      
+      /* Hide everything except result area */
+      .app > header,
+      .modal-overlay,
+      .btn,
+      input,
+      .status,
+      .files-list,
+      #passwordModal,
+      .management-panel,
+      .student-list,
+      .top-section,
+      .main-container .top-section {
+        display: none !important;
+      }
+      
+      .main-container {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      
+      #resultArea {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: white !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      
+      /* Print header */
+      .result-header {
+        display: block !important;
+        text-align: center !important;
+        margin-bottom: 30px !important;
+        border-bottom: 2px solid #000 !important;
+        padding-bottom: 15px !important;
+      }
+      
+      .result-header h3 {
+        font-size: 28px !important;
+        color: black !important;
+        text-align: center;
+        width: 100%;
+        margin-bottom: 10px !important;
+      }
+      
+      .result-header .btn {
+        display: none !important;
+      }
+      
+      /* Print-specific school header */
+      .print-school-header {
+        display: block !important;
+        text-align: center !important;
+        margin-bottom: 30px !important;
+        padding-bottom: 20px !important;
+        border-bottom: 3px double #000 !important;
+      }
+      
+      .print-school-header h1 {
+        font-size: 32px !important;
+        color: black !important;
+        margin-bottom: 10px !important;
+        background: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        color: black !important;
+        font-weight: 800 !important;
+      }
+      
+      .print-school-header p {
+        color: black !important;
+        font-size: 18px !important;
+        font-weight: 600 !important;
+      }
+      
+      .print-school-header .school-subtitle {
+        font-size: 16px !important;
+        color: #666 !important;
+        margin-top: 5px !important;
+      }
+      
+      /* Student info for print */
+      .info-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 15px !important;
+        margin-bottom: 30px !important;
+        border: 1px solid #000 !important;
+        padding: 15px !important;
+        border-radius: 0 !important;
+      }
+      
+      .info-item {
+        background: white !important;
+        border: 1px solid #ccc !important;
+        border-left: 5px solid #3498db !important;
+        padding: 10px !important;
+      }
+      
+      .info-item strong {
+        color: #000 !important;
+        font-weight: 700 !important;
+      }
+      
+      /* Table for print */
+      table {
+        width: 100% !important;
+        border: 2px solid #000 !important;
+        border-collapse: collapse !important;
+        margin: 30px 0 !important;
+        box-shadow: none !important;
+      }
+      
+      th {
+        background: #f0f0f0 !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+        padding: 12px !important;
+        font-size: 14px !important;
+      }
+      
+      td {
+        border: 1px solid #ccc !important;
+        padding: 10px !important;
+        font-size: 14px !important;
+      }
+      
+      tr:nth-child(even) td {
+        background: #f9f9f9 !important;
+      }
+      
+      /* Total box for print */
+      .total-box {
+        background: white !important;
+        border: 2px solid #000 !important;
+        border-radius: 0 !important;
+        margin-top: 30px !important;
+        padding: 20px !important;
+        font-size: 18px !important;
+        display: flex !important;
+        justify-content: space-around !important;
+      }
+      
+      .total-box span {
+        font-weight: bold !important;
+        font-size: 16px !important;
+      }
+      
+      /* Grade badges for print */
+      .grade {
+        background: #f0f0f0 !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+      }
+      
+      /* Result status for print */
+      .pass-status {
+        background: #f0f0f0 !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+        font-weight: 800 !important;
+      }
+      
+      .fail-status {
+        background: #f0f0f0 !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+        font-weight: 800 !important;
+      }
+      
+      /* Print footer */
+      .print-footer {
+        display: block !important;
+        margin-top: 60px !important;
+        padding-top: 30px !important;
+        border-top: 3px double #000 !important;
+        text-align: center !important;
+      }
+      
+      .signature-line {
+        width: 250px;
+        height: 2px;
+        background: #000;
+        margin: 50px auto 10px;
+        border: none;
+      }
+      
+      .signature-box {
+        margin-top: 50px;
+        display: flex;
+        justify-content: space-around;
+      }
+      
+      .signature-item {
+        text-align: center;
+      }
+      
+      /* Page breaks */
+      .card {
+        page-break-inside: avoid !important;
+      }
+      
+      #resultArea {
+        page-break-inside: avoid !important;
+      }
+      
+      /* Hide unnecessary elements */
+      .fa, .fas, .far, .fab {
+        display: none !important;
+      }
+      
+      /* Ensure everything is black and white */
+      * {
+        color: black !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Password Modal for Upload -->
+    <div class="modal-overlay" id="passwordModal">
+      <div class="modal">
+        <h3><i class="fas fa-lock" style="color: var(--accent);"></i> Admin Access Required</h3>
+        <p>Enter administrator password to upload Excel files.</p>
+
+        <div class="password-container">
+          <input type="password" id="passwordInput" placeholder="Enter secure password" autocomplete="off">
+          <button class="toggle-password" id="togglePassword" type="button"><i class="fas fa-eye"></i></button>
+        </div>
+
+        <p id="passwordError" style="color: var(--error); margin-top: 10px; display: none; font-weight: 600; font-size: 12px;">
+          <i class="fas fa-exclamation-triangle"></i> Incorrect password. Access denied.
+        </p>
+
+        <div class="modal-buttons">
+          <button class="btn cancel" id="cancelBtn"><i class="fas fa-times-circle"></i> Cancel</button>
+          <button class="btn" id="submitPasswordBtn"><i class="fas fa-check-circle"></i> Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Modal for Student Management -->
+    <div class="modal-overlay" id="managementPasswordModal">
+      <div class="modal">
+        <h3><i class="fas fa-user-shield" style="color: var(--warning);"></i> Password Required</h3>
+        <p id="managementActionText">This action requires administrator password.</p>
+
+        <div class="password-container">
+          <input type="password" id="managementPasswordInput" placeholder="Enter secure password" autocomplete="off">
+          <button class="toggle-password" id="toggleManagementPassword" type="button"><i class="fas fa-eye"></i></button>
+        </div>
+
+        <p id="managementPasswordError" style="color: var(--error); margin-top: 10px; display: none; font-weight: 600; font-size: 12px;">
+          <i class="fas fa-exclamation-triangle"></i> Incorrect password. Access denied.
+        </p>
+
+        <div class="modal-buttons">
+          <button class="btn cancel" id="cancelManagementBtn"><i class="fas fa-times-circle"></i> Cancel</button>
+          <button class="btn warning" id="submitManagementPasswordBtn"><i class="fas fa-check-circle"></i> Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Management Modal -->
+    <div class="modal-overlay" id="studentModal">
+      <div class="modal">
+        <h3><i class="fas fa-user-edit" style="color: var(--accent);"></i> <span id="modalTitle">Add New Student</span></h3>
+        <p id="modalDescription">Fill in the student details below. Fields marked with * are required.</p>
+
+        <form id="studentForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editRollNumber"><i class="fas fa-hashtag"></i> Roll Number *</label>
+              <input type="number" id="editRollNumber" name="rollNumber" required placeholder="e.g. 101" min="1">
+            </div>
+            
+            <div class="form-group">
+              <label for="editName"><i class="fas fa-user"></i> Full Name *</label>
+              <input type="text" id="editName" name="name" required placeholder="Student's full name">
+            </div>
+            
+            <div class="form-group">
+              <label for="editClass"><i class="fas fa-school"></i> Class *</label>
+              <select id="editClass" name="class" required>
+                <option value="">Select Class</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+                <option value="4">Class 4</option>
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="editDob"><i class="fas fa-birthday-cake"></i> Date of Birth</label>
+              <input type="date" id="editDob" name="dob">
+            </div>
+            
+            <div class="form-group">
+              <label for="editFatherName"><i class="fas fa-user-friends"></i> Father's Name</label>
+              <input type="text" id="editFatherName" name="fatherName" placeholder="Father's full name">
+            </div>
+            
+            <div class="form-group">
+              <label for="editAddress"><i class="fas fa-map-marker-alt"></i> Address</label>
+              <input type="text" id="editAddress" name="address" placeholder="Full address">
+            </div>
+          </div>
+
+          <h4 style="margin: 15px 0 10px 0; color: #4b5563; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-book"></i> Subject Marks (0-100)
+          </h4>
+          
+          <div class="subject-inputs">
+            <div class="subject-input">
+              <label for="editMathematics">Mathematics</label>
+              <input type="number" id="editMathematics" name="Mathematics" min="0" max="100" placeholder="0-100">
+            </div>
+            <div class="subject-input">
+              <label for="editScience">Science</label>
+              <input type="number" id="editScience" name="Science" min="0" max="100" placeholder="0-100">
+            </div>
+            <div class="subject-input">
+              <label for="editEnglish">English</label>
+              <input type="number" id="editEnglish" name="English" min="0" max="100" placeholder="0-100">
+            </div>
+            <div class="subject-input">
+              <label for="editNepali">Nepali</label>
+              <input type="number" id="editNepali" name="Nepali" min="0" max="100" placeholder="0-100">
+            </div>
+            <div class="subject-input">
+              <label for="editSocial">Social Studies</label>
+              <input type="number" id="editSocial" name="Social Studies" min="0" max="100" placeholder="0-100">
+            </div>
+          </div>
+
+          <div class="modal-buttons">
+            <button type="button" class="btn cancel" id="cancelStudentBtn"><i class="fas fa-times-circle"></i> Cancel</button>
+            <button type="submit" class="btn" id="saveStudentBtn"><i class="fas fa-save"></i> Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main School Header -->
+    <header class="school">
+      <h1>🏫 Shree Chautara Secondary School</h1>
+      <p>Student Result Management System</p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+      <!-- Top Section: Upload and Search Cards -->
+      <div class="top-section">
+        <!-- Upload Card -->
+        <div class="card" id="uploadCard">
+          <h2><i class="fas fa-file-excel" style="color: var(--success);"></i> Upload Excel Files</h2>
+          <p class="small">Upload Excel (.xlsx) files containing student results. Files should have columns: Roll Number, Name, Class, and subject marks.</p>
+          
+          <button class="btn" id="uploadBtn">
+            <i class="fas fa-upload"></i> Upload Excel File
+          </button>
+          
+          <input type="file" id="excelFile" accept=".xlsx" style="display: none;">
+          
+          <div class="files-list" id="filesList" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 600; color: var(--muted);">Available Files:</span>
+              <span id="filesCount" class="student-counter">0 files</span>
+            </div>
+            <div id="filesContainer">
+              <!-- Dynamic file list will appear here -->
+            </div>
+          </div>
+          
+          <div class="status status-default" id="uploadStatus">
+            <i class="fas fa-info-circle"></i> No files uploaded yet. Click above to upload.
+          </div>
+
+          <!-- Student Management Panel -->
+          <div class="management-panel">
+            <div class="management-header">
+              <h3 style="font-size: 16px; margin: 0; color: #4b5563; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-users-cog"></i> Student Management
+              </h3>
+              <div class="search-box" id="searchBox" style="display: none;">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchStudents" placeholder="Search students...">
+              </div>
+            </div>
+            
+            <p class="small">Add, edit, or delete student records. Requires file to be loaded first.</p>
+            
+            <div class="management-buttons">
+              <button class="btn warning" id="addStudentBtn" disabled><i class="fas fa-user-plus"></i> Add Student</button>
+              <button class="btn secondary" id="viewStudentsBtn" disabled><i class="fas fa-list"></i> View Students</button>
+              <button class="btn" id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+
+            <div id="studentListContainer" style="display: none; margin-top: 15px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-size: 14px; font-weight: 600; color: var(--muted);">Student List</span>
+                <span id="studentCount" class="student-counter">0 students</span>
+              </div>
+              
+              <div class="table-container">
+                <table class="student-table">
+                  <thead>
+                    <tr>
+                      <th>Roll No.</th>
+                      <th>Name</th>
+                      <th>Class</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody">
+                    <!-- Students will be listed here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="card">
+          <h2><i class="fas fa-search" style="color: var(--accent);"></i> Check Your Result</h2>
+          <p class="small">Enter your roll number to view your detailed marksheet. The roll number must match exactly.</p>
+          
+          <div class="input-group">
+            <i class="fas fa-hashtag"></i>
+            <input type="number" id="rollNumber" placeholder="Enter Roll Number" min="1" required>
+          </div>
+          
+          <button class="btn secondary" id="checkResultBtn">
+            <i class="fas fa-check-circle"></i> Check Result
+          </button>
+          
+          <div class="status status-default" id="resultStatus">
+            <i class="fas fa-info-circle"></i> Enter roll number to check result.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Result Display Area -->
+      <div class="bottom-section">
+        <div class="card" id="resultArea">
+          <!-- Print Header (hidden on screen, shown only when printing) -->
+          <div class="print-school-header" style="display: none;">
+            <h1>Shree Chautara Secondary School</h1>
+            <p>Dandakharka, Sunkoshi-05, Okhaldhunga</p>
+            <p class="school-subtitle">Official Academic Marksheet</p>
+          </div>
+          
+          <div class="result-header">
+            <h3 id="studentTitle">Student Marksheet</h3>
+            <button class="btn secondary" id="printBtn" style="width: auto; margin: 0;"><i class="fas fa-print"></i> Print Marksheet</button>
+            <button class="btn cancel" id="closeResultBtn" style="width: auto; margin: 0;"><i class="fas fa-times"></i> Close</button>
+          </div>
+          
+          <div id="studentInfo">
+            <!-- Student info will be inserted here -->
+          </div>
+          
+          <div id="marksTableContainer">
+            <!-- Marks table will be inserted here -->
+          </div>
+          
+          <div id="totalMarks">
+            <!-- Total marks will be inserted here -->
+          </div>
+          
+          <!-- Print Footer (hidden on screen, shown only when printing) -->
+          <div class="print-footer" style="display: none;">
+            <div class="signature-box">
+              <div class="signature-item">
+                <div class="signature-line"></div>
+                <p style="margin-top: 5px; font-weight: 600;">Class Teacher</p>
+              </div>
+              <div class="signature-item">
+                <div class="signature-line"></div>
+                <p style="margin-top: 5px; font-weight: 600;">Principal</p>
+              </div>
+              <div class="signature-item">
+                <div class="signature-line"></div>
+                <p style="margin-top: 5px; font-weight: 600;">School Seal</p>
+              </div>
+            </div>
+            <p style="margin-top: 40px; font-size: 14px; color: #666;">
+              Date of Issue: <span id="printDate"></span> | This is a computer-generated document
+            </p>
+            <p style="font-size: 12px; color: #999; margin-top: 10px;">
+              Shree Chautara Secondary School, Dandakharka, Sunkoshi-05, Okhaldhunga
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURATION =====
+    const SERVER_URL = 'http://localhost:5000';
+    const UPLOAD_PASSWORD = "school123"; 
+    const FULL_MARK_PER_SUBJECT = 100;
+    const PASS_MARK_PER_SUBJECT = 40;
+    
+    // Global variables
+    let students = [];
+    let currentFileName = '';
+    let currentStudentData = null;
+    let editingStudentIndex = -1;
+    let currentAction = ''; // 'add' or 'edit'
+
+    // ===== UI ELEMENTS =====
+    const uploadBtn = document.getElementById('uploadBtn');
+    const excelFile = document.getElementById('excelFile');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const checkResultBtn = document.getElementById('checkResultBtn');
+    const rollInput = document.getElementById('rollNumber');
+    const resultStatus = document.getElementById('resultStatus');
+    const passwordModal = document.getElementById('passwordModal');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitPasswordBtn = document.getElementById('submitPasswordBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const passwordError = document.getElementById('passwordError');
+    const togglePassword = document.getElementById("togglePassword");
+    const resultArea = document.getElementById('resultArea');
+    const studentTitle = document.getElementById('studentTitle');
+    const studentInfo = document.getElementById('studentInfo');
+    const marksTableContainer = document.getElementById('marksTableContainer');
+    const totalMarksEl = document.getElementById('totalMarks');
+    const printBtn = document.getElementById('printBtn');
+    const closeResultBtn = document.getElementById('closeResultBtn');
+    const filesContainer = document.getElementById('filesContainer');
+    const filesList = document.getElementById('filesList');
+    const filesCount = document.getElementById('filesCount');
+    
+    // Student management elements
+    const addStudentBtn = document.getElementById('addStudentBtn');
+    const viewStudentsBtn = document.getElementById('viewStudentsBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const studentModal = document.getElementById('studentModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDescription = document.getElementById('modalDescription');
+    const studentForm = document.getElementById('studentForm');
+    const cancelStudentBtn = document.getElementById('cancelStudentBtn');
+    const saveStudentBtn = document.getElementById('saveStudentBtn');
+    const studentListContainer = document.getElementById('studentListContainer');
+    const studentsTableBody = document.getElementById('studentsTableBody');
+    const searchStudentsInput = document.getElementById('searchStudents');
+    const studentCount = document.getElementById('studentCount');
+    const searchBox = document.getElementById('searchBox');
+    
+    // Password modal for management
+    const managementPasswordModal = document.getElementById('managementPasswordModal');
+    const managementPasswordInput = document.getElementById('managementPasswordInput');
+    const submitManagementPasswordBtn = document.getElementById('submitManagementPasswordBtn');
+    const cancelManagementBtn = document.getElementById('cancelManagementBtn');
+    const managementPasswordError = document.getElementById('managementPasswordError');
+    const managementActionText = document.getElementById('managementActionText');
+    const toggleManagementPassword = document.getElementById('toggleManagementPassword');
+
+    // ===== HELPER FUNCTIONS =====
+    function showStatus(msg, el = uploadStatus, type = 'default') { 
+        el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${msg}`;
+        el.style.display = 'block';
+        el.className = `status status-${type}`;
+    }
+    
+    function escapeHtml(s){ 
+      return String(s || '').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); 
+    }
+    
+    function calculateGrade(mark){
+      const m = Number(mark) || 0;
+      if(m >= 90) return 'A+';
+      if(m >= 80) return 'A';
+      if(m >= 70) return 'B+';
+      if(m >= 60) return 'B';
+      if(m >= 50) return 'C+';
+      if(m >= 40) return 'C';
+      if(m >= 30) return 'D';
+      return 'F';
+    }
+    
+    function gradeClass(grade){
+      if(grade === 'A+' || grade === 'A') return 'g-A';
+      if(grade === 'B+' || grade === 'B') return 'g-B';
+      if(grade === 'C+' || grade === 'C') return 'g-C';
+      if(grade === 'D' || grade === 'D+') return 'g-D';
+      return 'g-F';
+    }
+    
+    function getStudentField(student, fieldNames) {
+      for (const fieldName of fieldNames) {
+        for (const key in student) {
+          if (key.toLowerCase().replace(/[^a-z0-9]/g, '') === fieldName.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+            return student[key];
+          }
+        }
+      }
+      return null;
+    }
+
+    function getSubjectsFromStudent(student) {
+      const subjects = [];
+      const excludedFields = ['name', 'studentname', 'student', 'fullname', 'full name', 'roll', 'rollno', 'rollnumber', 
+                              'roll no', 'class', 'grade', 'classname', 'dob', 'dateofbirth', 'birthdate', 'father', 
+                              'fathername', "father's name", 'parent', 'address', 'location', 'addr', 'id', 'studentid', 
+                              'phone', 'email', 'total', 'percentage', 'result', 'status'];
+      
+      for (const key in student) {
+        const keyLower = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+        
+        let isExcluded = false;
+        for (const excluded of excludedFields) {
+          if (keyLower === excluded.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+            isExcluded = true;
+            break;
+          }
+        }
+        
+        if (isExcluded) continue;
+        
+        const value = student[key];
+        const numValue = Number(value);
+        if (!isNaN(numValue) && numValue >= 0 && numValue <= 100) {
+          subjects.push({
+            name: key.replace(/([A-Z])/g,' $1').replace(/[_\-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim(),
+            mark: numValue
+          });
+        }
+      }
+      
+      return subjects;
+    }
+    
+    function findStudentByRoll(roll) {
+      for (let i = 0; i < students.length; i++) {
+        const student = students[i];
+        const keys = Object.keys(student);
+        for (const key of keys) {
+          const keyLower = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (keyLower.includes('roll') || keyLower === 'rollno' || keyLower === 'rollnumber') {
+            const studentRoll = String(student[key]).trim();
+            if (studentRoll === roll) {
+              return { student, index: i };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // ===== PASSWORD PROTECTED ACTIONS =====
+    function requestAddStudent() {
+      currentAction = 'add';
+      managementActionText.textContent = 'Enter administrator password to add a new student.';
+      managementPasswordModal.style.display = 'flex';
+      managementPasswordInput.value = '';
+      managementPasswordError.style.display = 'none';
+      managementPasswordInput.focus();
+    }
+
+    function requestEditStudent(studentIndex) {
+      currentAction = 'edit';
+      editingStudentIndex = studentIndex;
+      managementActionText.textContent = 'Enter administrator password to edit this student.';
+      managementPasswordModal.style.display = 'flex';
+      managementPasswordInput.value = '';
+      managementPasswordError.style.display = 'none';
+      managementPasswordInput.focus();
+    }
+
+    function requestDeleteStudent(studentIndex) {
+      currentAction = 'delete';
+      editingStudentIndex = studentIndex;
+      managementActionText.textContent = 'Enter administrator password to delete this student.';
+      managementPasswordModal.style.display = 'flex';
+      managementPasswordInput.value = '';
+      managementPasswordError.style.display = 'none';
+      managementPasswordInput.focus();
+    }
+
+    function handleManagementPassword() {
+      const password = managementPasswordInput.value;
+      
+      if (password !== UPLOAD_PASSWORD) {
+        managementPasswordError.style.display = 'block';
+        managementPasswordInput.focus();
+        return;
+      }
+      
+      managementPasswordModal.style.display = 'none';
+      managementPasswordInput.value = '';
+      
+      if (currentAction === 'add') {
+        openAddStudentForm();
+      } else if (currentAction === 'edit') {
+        openEditStudentForm();
+      } else if (currentAction === 'delete') {
+        deleteStudent();
+      }
+    }
+
+    // ===== STUDENT MANAGEMENT FUNCTIONS =====
+    function openAddStudentForm() {
+      modalTitle.textContent = 'Add New Student';
+      modalDescription.textContent = 'Fill in the student details below. Fields marked with * are required.';
+      
+      // Clear form
+      studentForm.reset();
+      
+      studentModal.style.display = 'flex';
+    }
+
+    function openEditStudentForm() {
+      const student = students[editingStudentIndex];
+      
+      modalTitle.textContent = 'Edit Student Details';
+      modalDescription.textContent = 'Update the student details below.';
+      
+      // Fill form with student data
+      document.getElementById('editRollNumber').value = student.rollNumber || '';
+      document.getElementById('editName').value = student.name || '';
+      document.getElementById('editClass').value = student.class || '';
+      document.getElementById('editDob').value = student.dob || '';
+      document.getElementById('editFatherName').value = student.fatherName || '';
+      document.getElementById('editAddress').value = student.address || '';
+      document.getElementById('editMathematics').value = student.Mathematics || '';
+      document.getElementById('editScience').value = student.Science || '';
+      document.getElementById('editEnglish').value = student.English || '';
+      document.getElementById('editNepali').value = student.Nepali || '';
+      document.getElementById('editSocial').value = student.Social || '';
+      
+      studentModal.style.display = 'flex';
+    }
+
+    async function handleStudentFormSubmit(e) {
+      e.preventDefault();
+      
+      // Collect form data
+      const studentData = {
+        rollNumber: document.getElementById('editRollNumber').value,
+        name: document.getElementById('editName').value,
+        class: document.getElementById('editClass').value,
+        dob: document.getElementById('editDob').value,
+        fatherName: document.getElementById('editFatherName').value,
+        address: document.getElementById('editAddress').value,
+        Mathematics: parseInt(document.getElementById('editMathematics').value) || 0,
+        Science: parseInt(document.getElementById('editScience').value) || 0,
+        English: parseInt(document.getElementById('editEnglish').value) || 0,
+        Nepali: parseInt(document.getElementById('editNepali').value) || 0,
+        Social: parseInt(document.getElementById('editSocial').value) || 0
+      };
+      
+      // Validate required fields
+      if (!studentData.rollNumber || !studentData.name || !studentData.class) {
+        alert('Please fill in all required fields: Roll Number, Name, and Class.');
+        return;
+      }
+      
+      try {
+        if (currentAction === 'add') {
+          // Check if roll number already exists
+          const existing = findStudentByRoll(studentData.rollNumber);
+          if (existing) {
+            alert(`Student with roll number ${studentData.rollNumber} already exists!`);
+            return;
+          }
+          
+          // Add to server
+          const result = await addStudentToServer(studentData);
+          if (result.success) {
+            // Reload the file to get updated data
+            await loadExcelFile(currentFileName);
+            showStatus(`✅ Student added successfully!`, uploadStatus, 'success');
+          } else {
+            throw new Error(result.error);
+          }
+        } else if (currentAction === 'edit') {
+          // Update on server
+          const result = await updateStudentInServer(editingStudentIndex, studentData);
+          if (result.success) {
+            // Reload the file to get updated data
+            await loadExcelFile(currentFileName);
+            showStatus(`✅ Student updated successfully!`, uploadStatus, 'success');
+          } else {
+            throw new Error(result.error);
+          }
+        }
+        
+        // Close modal and refresh student list
+        studentModal.style.display = 'none';
+        displayStudentList();
+        
+      } catch (error) {
+        console.error('Error saving student:', error);
+        showStatus(`❌ Failed to save student: ${error.message}`, uploadStatus, 'error');
+      }
+    }
+
+    async function deleteStudent() {
+      const student = students[editingStudentIndex];
+      const name = student.name || 'Unknown';
+      const roll = student.rollNumber || 'Unknown';
+      
+      if (!confirm(`Are you sure you want to delete student: ${name} (Roll: ${roll})?`)) {
+        return;
+      }
+      
+      try {
+        const result = await deleteStudentFromServer(editingStudentIndex);
+        if (result.success) {
+          // Reload the file to get updated data
+          await loadExcelFile(currentFileName);
+          showStatus(`✅ Student deleted successfully!`, uploadStatus, 'success');
+          displayStudentList();
+        } else {
+          throw new Error(result.error);
+        }
+      } catch (error) {
+        console.error('Error deleting student:', error);
+        showStatus(`❌ Failed to delete student: ${error.message}`, uploadStatus, 'error');
+      }
+    }
+
+    function displayStudentList() {
+      if (students.length === 0) {
+        studentsTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 30px; color: var(--muted);">
+              <div class="empty-state">
+                <i class="fas fa-user-slash"></i>
+                <div style="margin-top: 10px;">No students found</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        studentCount.textContent = '0';
+        return;
+      }
+      
+      studentCount.textContent = students.length;
+      studentsTableBody.innerHTML = '';
+      
+      students.forEach((student, index) => {
+        // Calculate total marks and status
+        const subjects = ['Mathematics', 'Science', 'English', 'Nepali', 'Social'];
+        let total = 0;
+        let passed = true;
+        
+        subjects.forEach(subject => {
+          const mark = parseInt(student[subject]) || 0;
+          total += mark;
+          if (mark < PASS_MARK_PER_SUBJECT) {
+            passed = false;
+          }
+        });
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${student.rollNumber || ''}</td>
+          <td>
+            <a href="#" onclick="viewStudentByRoll('${student.rollNumber}'); return false;" 
+               style="color: var(--accent); text-decoration: none; font-weight: 600;">
+              ${student.name || ''}
+            </a>
+          </td>
+          <td>${student.class || ''}</td>
+          <td>${total}</td>
+          <td>
+            ${passed 
+              ? '<span class="pass-status">PASS</span>' 
+              : '<span class="fail-status">FAIL</span>'
+            }
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn edit" onclick="requestEditStudent(${index})">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="action-btn delete" onclick="requestDeleteStudent(${index})">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </td>
+        `;
+        studentsTableBody.appendChild(row);
+      });
+      
+      studentListContainer.style.display = 'block';
+      searchBox.style.display = 'block';
+    }
+
+    function viewStudentByRoll(roll) {
+      const result = findStudentByRoll(roll);
+      if (result) {
+        rollInput.value = roll;
+        displayStudentResult(result.student);
+        showStatus("Student details loaded from list.", resultStatus, 'success');
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function searchStudents() {
+      const searchTerm = searchStudentsInput.value.toLowerCase();
+      
+      if (!searchTerm) {
+        displayStudentList();
+        return;
+      }
+      
+      const filteredStudents = students.filter(student => {
+        const name = (student.name || '').toLowerCase();
+        const roll = (student.rollNumber || '').toString().toLowerCase();
+        const className = (student.class || '').toString().toLowerCase();
+        
+        return name.includes(searchTerm) || 
+               roll.includes(searchTerm) || 
+               className.includes(searchTerm);
+      });
+      
+      if (filteredStudents.length === 0) {
+        studentsTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 30px; color: var(--muted);">
+              <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <div style="margin-top: 10px;">No students found matching "${searchTerm}"</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        studentCount.textContent = '0';
+        return;
+      }
+      
+      studentCount.textContent = `${filteredStudents.length} of ${students.length}`;
+      studentsTableBody.innerHTML = '';
+      
+      filteredStudents.forEach((student, index) => {
+        const originalIndex = students.findIndex(s => s.rollNumber === student.rollNumber);
+        
+        // Calculate total marks and status
+        const subjects = ['Mathematics', 'Science', 'English', 'Nepali', 'Social'];
+        let total = 0;
+        let passed = true;
+        
+        subjects.forEach(subject => {
+          const mark = parseInt(student[subject]) || 0;
+          total += mark;
+          if (mark < PASS_MARK_PER_SUBJECT) {
+            passed = false;
+          }
+        });
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${student.rollNumber || ''}</td>
+          <td>
+            <a href="#" onclick="viewStudentByRoll('${student.rollNumber}'); return false;" 
+               style="color: var(--accent); text-decoration: none; font-weight: 600;">
+              ${student.name || ''}
+            </a>
+          </td>
+          <td>${student.class || ''}</td>
+          <td>${total}</td>
+          <td>
+            ${passed 
+              ? '<span class="pass-status">PASS</span>' 
+              : '<span class="fail-status">FAIL</span>'
+            }
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="action-btn edit" onclick="requestEditStudent(${originalIndex})">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="action-btn delete" onclick="requestDeleteStudent(${originalIndex})">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </td>
+        `;
+        studentsTableBody.appendChild(row);
+      });
+    }
+
+    // ===== SERVER FUNCTIONS =====
+    async function loadFileList() {
+      try {
+        const response = await fetch(`${SERVER_URL}/list_files`);
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          return result.files;
+        } else {
+          console.error('Failed to load file list:', result.error);
+          return [];
+        }
+      } catch (error) {
+        console.error('Error loading file list:', error);
+        return [];
+      }
+    }
+
+    async function loadExcelFile(filename) {
+      try {
+        showStatus(`Loading ${filename}...`, uploadStatus, 'default');
+        
+        const response = await fetch(`${SERVER_URL}/load/${encodeURIComponent(filename)}`);
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          students = result.data;
+          currentFileName = filename;
+          
+          showStatus(`✅ Successfully loaded ${students.length} student records from '${filename}'.`, uploadStatus, 'success');
+          
+          // Enable student management buttons
+          addStudentBtn.disabled = false;
+          viewStudentsBtn.disabled = false;
+          
+          updateFileListActive(filename);
+          resultArea.style.display = 'none';
+          rollInput.focus();
+          
+          return true;
+        } else {
+          throw new Error(result.error || 'Failed to load file');
+        }
+      } catch (error) {
+        console.error("Load error:", error);
+        showStatus(`❌ Failed to load ${filename}: ${error.message}`, uploadStatus, 'error');
+        return false;
+      }
+    }
+
+    async function uploadExcelFile(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      try {
+        const response = await fetch(`${SERVER_URL}/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        console.error('Upload error:', error);
+        return { success: false, error: 'Network error' };
+      }
+    }
+
+    async function addStudentToServer(studentData) {
+      try {
+        if (!currentFileName) {
+          throw new Error('No file loaded');
+        }
+        
+        const response = await fetch(`${SERVER_URL}/add_student/${encodeURIComponent(currentFileName)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ student: studentData })
+        });
+        
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        console.error('Add student error:', error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    async function updateStudentInServer(studentIndex, studentData) {
+      try {
+        if (!currentFileName) {
+          throw new Error('No file loaded');
+        }
+        
+        const response = await fetch(`${SERVER_URL}/update_student/${encodeURIComponent(currentFileName)}/${studentIndex}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ student: studentData })
+        });
+        
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        console.error('Update student error:', error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    async function deleteStudentFromServer(studentIndex) {
+      try {
+        if (!currentFileName) {
+          throw new Error('No file loaded');
+        }
+        
+        const response = await fetch(`${SERVER_URL}/delete_student/${encodeURIComponent(currentFileName)}/${studentIndex}`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        console.error('Delete student error:', error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    // ===== UI FUNCTIONS =====
+    function updateFileListActive(activeFilename) {
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.filename === activeFilename) {
+          item.classList.add('active');
+        }
+      });
+    }
+
+    function displayFileList(files) {
+      if (files.length === 0) {
+        filesContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-file-excel"></i>
+            <div style="margin-top: 10px;">No Excel files found</div>
+          </div>
+        `;
+        filesCount.textContent = '0 files';
+        filesList.style.display = 'block';
+        return;
+      }
+      
+      let html = '';
+      files.forEach(file => {
+        const sizeKB = Math.round(file.size / 1024);
+        const isActive = file.name === currentFileName;
+        
+        html += `
+          <div class="file-item ${isActive ? 'active' : ''}" data-filename="${escapeHtml(file.name)}">
+            <div class="file-name">
+              <i class="fas fa-file-excel"></i>
+              <span>${escapeHtml(file.name)}</span>
+            </div>
+            <div class="file-count" title="Click to load">
+              ${file.students}
+            </div>
+          </div>
+        `;
+      });
+      
+      filesContainer.innerHTML = html;
+      filesCount.textContent = `${files.length} file${files.length > 1 ? 's' : ''}`;
+      filesList.style.display = 'block';
+      
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.addEventListener('click', async () => {
+          const filename = item.dataset.filename;
+          await loadExcelFile(filename);
+          // Hide student list when loading new file
+          studentListContainer.style.display = 'none';
+          searchBox.style.display = 'none';
+        });
+      });
+    }
+
+    // ===== PRINT FUNCTIONALITY =====
+    function setupPrintFunctionality() {
+      printBtn.addEventListener('click', () => {
+        if (!currentStudentData) {
+          alert("Please search for a student result first.");
+          return;
+        }
+        
+        // Show print elements
+        document.querySelector('.print-school-header').style.display = 'block';
+        document.querySelector('.print-footer').style.display = 'block';
+        
+        // Set current date
+        const now = new Date();
+        const printDateEl = document.getElementById('printDate');
+        if (printDateEl) {
+          printDateEl.textContent = now.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+        
+        // Store original button text
+        const originalText = printBtn.innerHTML;
+        printBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing...';
+        
+        // Wait a moment for elements to render, then print
+        setTimeout(() => {
+          window.print();
+          
+          // Hide print elements and restore button after print
+          setTimeout(() => {
+            document.querySelector('.print-school-header').style.display = 'none';
+            document.querySelector('.print-footer').style.display = 'none';
+            printBtn.innerHTML = originalText;
+          }, 500);
+        }, 300);
+      });
+      
+      closeResultBtn.addEventListener('click', () => {
+        resultArea.style.display = 'none';
+      });
+    }
+
+    // ===== EVENT HANDLERS =====
+    // Password modal for upload
+    uploadBtn.addEventListener('click', () => {
+      passwordModal.style.display = "flex";
+      passwordInput.value = "";
+      passwordError.style.display = "none";
+      passwordInput.focus();
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      passwordModal.style.display = "none";
+      showStatus("Upload cancelled.", uploadStatus, 'error');
+    });
+
+    submitPasswordBtn.addEventListener('click', () => {
+      if (passwordInput.value !== UPLOAD_PASSWORD) {
+        passwordError.style.display = "block";
+        passwordInput.focus();
+        return;
+      }
+      passwordModal.style.display = "none";
+      excelFile.value = "";
+      excelFile.click();
+    });
+
+    togglePassword.addEventListener("click", () => {
+      const type = passwordInput.type === "password" ? "text" : "password";
+      passwordInput.type = type;
+      togglePassword.innerHTML = type === "password" ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    // Password modal for management
+    toggleManagementPassword.addEventListener("click", () => {
+      const type = managementPasswordInput.type === "password" ? "text" : "password";
+      managementPasswordInput.type = type;
+      toggleManagementPassword.innerHTML = type === "password" ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    submitManagementPasswordBtn.addEventListener('click', handleManagementPassword);
+    
+    cancelManagementBtn.addEventListener('click', () => {
+      managementPasswordModal.style.display = 'none';
+      managementPasswordInput.value = '';
+      managementPasswordError.style.display = 'none';
+    });
+
+    // Student management
+    addStudentBtn.addEventListener('click', requestAddStudent);
+    
+    viewStudentsBtn.addEventListener('click', () => {
+      if (students.length > 0) {
+        displayStudentList();
+      } else {
+        showStatus('No students loaded. Please load a file first.', uploadStatus, 'warning');
+      }
+    });
+    
+    refreshBtn.addEventListener('click', async () => {
+      if (currentFileName) {
+        await loadExcelFile(currentFileName);
+        showStatus('✅ Data refreshed successfully!', uploadStatus, 'success');
+      } else {
+        showStatus('⚠️ No file loaded to refresh.', uploadStatus, 'error');
+      }
+    });
+    
+    cancelStudentBtn.addEventListener('click', () => {
+      studentModal.style.display = "none";
+    });
+    
+    studentForm.addEventListener('submit', handleStudentFormSubmit);
+    
+    searchStudentsInput.addEventListener('input', searchStudents);
+
+    // File upload
+    excelFile.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        showStatus("No file selected.", uploadStatus, 'error');
+        return;
+      }
+      
+      if (!file.name.match(/\.(xlsx|xls)$/i)) {
+        alert("Please select an Excel file (.xlsx or .xls)");
+        showStatus("Invalid file type. Please select Excel file.", uploadStatus, 'error');
+        return;
+      }
+      
+      showStatus(`Uploading '${file.name}'...`, uploadStatus, 'default');
+      
+      const result = await uploadExcelFile(file);
+      
+      if (result.success) {
+        showStatus(`✅ ${result.message}`, uploadStatus, 'success');
+        
+        const files = await loadFileList();
+        displayFileList(files);
+        
+        await loadExcelFile(file.name);
+      } else {
+        showStatus(`❌ Upload failed: ${result.error}`, uploadStatus, 'error');
+      }
+    });
+
+    // Student search
+    rollInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchStudent();
+      }
+    });
+
+    checkResultBtn.addEventListener('click', searchStudent);
+
+    function searchStudent() {
+      const roll = rollInput.value.trim();
+      
+      if (!roll) {
+        showStatus("🚫 Please enter a roll number to search.", resultStatus, 'error');
+        rollInput.focus();
+        return;
+      }
+      
+      if (!students || students.length === 0) {
+        showStatus("⚠️ No student data available. Please load an Excel file first.", resultStatus, 'error');
+        return;
+      }
+      
+      const result = findStudentByRoll(roll);
+      
+      if (!result) {
+        showStatus(`❌ Student with roll number **${roll}** not found.`, resultStatus, 'error');
+        resultArea.style.display = 'none';
+        return;
+      }
+      
+      displayStudentResult(result.student);
+      showStatus("✅ Search successful. Details displayed below.", resultStatus, 'success');
+    }
+
+    // Result display
+    function displayStudentResult(student) {
+      currentStudentData = student;
+      resultArea.style.display = 'block';
+      
+      const name = student.name || getStudentField(student, ['studentname', 'fullname']);
+      const roll = student.rollNumber || getStudentField(student, ['roll', 'rollno', 'rollnumber']);
+      const className = student.class || getStudentField(student, ['grade', 'classname']);
+      const dob = student.dob || getStudentField(student, ['dateofbirth', 'birthdate']);
+      const father = student.fatherName || getStudentField(student, ['father', "father's name"]);
+      const address = student.address || getStudentField(student, ['location', 'addr']);
+      
+      studentInfo.innerHTML = `
+        <div class="info-grid">
+          <div class="info-item">
+            <strong><i class="fas fa-id-card"></i> Full Name</strong>
+            <div>${escapeHtml(name || 'N/A')}</div>
+          </div>
+          <div class="info-item">
+            <strong><i class="fas fa-th-list"></i> Roll Number</strong>
+            <div>${escapeHtml(roll || 'N/A')}</div>
+          </div>
+          <div class="info-item">
+            <strong><i class="fas fa-school"></i> Class</strong>
+            <div>${escapeHtml(className || 'N/A')}</div>
+          </div>
+          <div class="info-item">
+            <strong><i class="fas fa-birthday-cake"></i> Date of Birth</strong>
+            <div>${escapeHtml(dob || 'N/A')}</div>
+          </div>
+          <div class="info-item">
+            <strong><i class="fas fa-user"></i> Father's Name</strong>
+            <div>${escapeHtml(father || 'N/A')}</div>
+          </div>
+          <div class="info-item">
+            <strong><i class="fas fa-map-marker-alt"></i> Address</strong>
+            <div>${escapeHtml(address || 'N/A')}</div>
+          </div>
+        </div>
+      `;
+      
+      studentTitle.textContent = `Result Card - ${escapeHtml(name || roll || 'Student')}`;
+      
+      const subjects = [];
+      // Add standard subjects
+      const standardSubjects = [
+        { name: 'Mathematics', value: student.Mathematics },
+        { name: 'Science', value: student.Science },
+        { name: 'English', value: student.English },
+        { name: 'Nepali', value: student.Nepali },
+        { name: 'Social', value: student.Social }
+      ];
+      
+      standardSubjects.forEach(subject => {
+        if (subject.value !== undefined && subject.value !== '') {
+          const mark = Number(subject.value) || 0;
+          subjects.push({
+            name: subject.name,
+            mark: mark
+          });
+        }
+      });
+      
+      // Also get any other subjects from student
+      const otherSubjects = getSubjectsFromStudent(student);
+      subjects.push(...otherSubjects.filter(s => 
+        !['Mathematics', 'Science', 'English', 'Nepali', 'Social'].includes(s.name)
+      ));
+      
+      let tableHTML = '';
+      let totalObtained = 0;
+      let totalSubjects = 0;
+      let allPassed = true;
+      
+      if (subjects.length === 0) {
+        tableHTML = `
+          <div style="text-align: center; padding: 30px; color: var(--muted); border: 1px dashed #ddd; border-radius: 8px; margin: 20px 0;">
+            <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
+            <p>No marks data found for this student.</p>
+          </div>
+        `;
+      } else {
+        tableHTML = `
+          <table style="width: 100%; border-collapse: collapse; margin: 20px 0; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 15px rgba(0,0,0,0.05);">
+            <thead>
+              <tr>
+                <th style="background: linear-gradient(90deg, var(--accent), var(--accent-dark)); color: white; padding: 12px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase;">Subject</th>
+                <th style="background: linear-gradient(90deg, var(--accent), var(--accent-dark)); color: white; padding: 12px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase;">Full Marks</th>
+                <th style="background: linear-gradient(90deg, var(--accent), var(--accent-dark)); color: white; padding: 12px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase;">Pass Marks</th>
+                <th style="background: linear-gradient(90deg, var(--accent), var(--accent-dark)); color: white; padding: 12px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase;">Obtained Mark</th>
+                <th style="background: linear-gradient(90deg, var(--accent), var(--accent-dark)); color: white; padding: 12px; text-align: center; font-weight: 700; font-size: 12px; text-transform: uppercase;">Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        
+        subjects.forEach(subject => {
+          const mark = Number(subject.mark) || 0;
+          const grade = calculateGrade(mark);
+          const gradeClassValue = gradeClass(grade);
+          const passed = mark >= PASS_MARK_PER_SUBJECT;
+          
+          if (!passed) allPassed = false;
+          
+          tableHTML += `
+            <tr style="${!passed ? 'background-color: #fff5f5;' : ''}">
+              <td style="padding: 12px; text-align: left; font-weight: 600; border-bottom: 1px solid #e6e9ef;">${escapeHtml(subject.name)}</td>
+              <td style="padding: 12px; text-align: center; border-bottom: 1px solid #e6e9ef;">${FULL_MARK_PER_SUBJECT}</td>
+              <td style="padding: 12px; text-align: center; border-bottom: 1px solid #e6e9ef;">${PASS_MARK_PER_SUBJECT}</td>
+              <td style="padding: 12px; text-align: center; font-weight: ${passed ? '700' : '900'}; color: ${passed ? '#1f2937' : 'var(--error)'}; border-bottom: 1px solid #e6e9ef;">
+                ${mark}
+              </td>
+              <td style="padding: 12px; text-align: center; border-bottom: 1px solid #e6e9ef;"><span class="grade ${gradeClassValue}">${grade}</span></td>
+            </tr>
+          `;
+          
+          totalObtained += mark;
+          totalSubjects++;
+        });
+        
+        tableHTML += `
+            </tbody>
+          </table>
+        `;
+      }
+      
+      marksTableContainer.innerHTML = tableHTML;
+      
+      const totalFullMarks = totalSubjects * FULL_MARK_PER_SUBJECT;
+      const percentage = totalFullMarks > 0 ? ((totalObtained / totalFullMarks) * 100).toFixed(2) : '0.00';
+      const finalGrade = calculateGrade(percentage);
+      const finalGradeClass = gradeClass(finalGrade);
+      
+      totalMarksEl.innerHTML = `
+        <div class="total-box">
+          <span>Total Marks: <strong>${totalObtained}</strong> / <strong>${totalFullMarks}</strong></span>
+          <span>Percentage: <strong>${percentage}%</strong></span>
+          <span>Grade: <span class="grade ${finalGradeClass}">${finalGrade}</span></span>
+          <span>Final Result: <span class="${allPassed ? 'pass-status' : 'fail-status'}">${allPassed ? 'PASS' : 'FAIL'}</span></span>
+        </div>
+      `;
+      
+      resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ===== INITIALIZATION =====
+    async function initializeApp() {
+      try {
+        showStatus("Connecting to server...", uploadStatus, 'default');
+        
+        const files = await loadFileList();
+        displayFileList(files);
+        
+        if (files.length > 0) {
+          showStatus(`Found ${files.length} Excel file(s).`, uploadStatus, 'success');
+          
+          if (files[0]) {
+            await loadExcelFile(files[0].name);
+          }
+        } else {
+          showStatus("No Excel files found. Please upload one.", uploadStatus, 'default');
+        }
+        
+        rollInput.focus();
+        
+        // Setup print functionality
+        setupPrintFunctionality();
+        
+      } catch (error) {
+        console.error("Initialization error:", error);
+        showStatus("⚠️ Server not running. Please start server.py", uploadStatus, 'error');
+        
+        filesContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle" style="color: var(--error);"></i>
+            <div style="margin-top: 10px; color: var(--error);">Server not running</div>
+            <div style="font-size: 11px; margin-top: 5px; color: var(--muted);">Run: python server.py</div>
+          </div>
+        `;
+        filesList.style.display = 'block';
+        filesCount.textContent = 'Server Error';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>
